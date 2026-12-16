@@ -17,24 +17,18 @@ jobs:
         with:
           repository: khoichon/mindustry-web
           ref: c9709975ccdb2f230def17d286bc9b91e511c7bf
-          submodules: recursive
           persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Build original Mindustry for the browser
+      - name: Download the published offline Mindustry web release
         run: |
-          curl --fail --location --retry 3 --output mindustry.jar https://github.com/Anuken/Mindustry/releases/download/v159.7/Mindustry.jar
-          cd offlinemode
-          ./gradlew --no-daemon :backend-teavm:buildWeb "-Dorg.gradle.java.home=$JAVA_HOME"
+          curl --fail --location --retry 3 --output mindustry-offline.zip https://github.com/khoichon/mindustry-web/releases/download/159.7/mindustry-offline.zip
+          echo '210952457386c211c0aa3fd08253e17146346e5e63925efccd48bd5cfff3cbdf  mindustry-offline.zip' | sha256sum --check
       - name: Collect static game and licenses
         run: |
           mkdir -p bundle/game bundle/art
-          cp -a offlinemode/backend-teavm/build/web/. bundle/game/
+          unzip -q mindustry-offline.zip -d bundle/game
           cp LICENSE bundle/game/LICENSE.txt
           cp background.png bundle/art/mindustry.png
-          printf '%s\n' 'Mindustry by Anuken and contributors. GPL-3.0.' 'Web-port source: https://github.com/khoichon/mindustry-web/tree/c9709975ccdb2f230def17d286bc9b91e511c7bf' 'The source tree contains exact Mindustry and Arc submodule pins.' > bundle/game/ARCADE-NOTICE.txt
+          printf '%s\n' 'Mindustry by Anuken and contributors. GPL-3.0.' 'Published web build: https://github.com/khoichon/mindustry-web/releases/tag/159.7' 'Web-port source: https://github.com/khoichon/mindustry-web/tree/c9709975ccdb2f230def17d286bc9b91e511c7bf' > bundle/game/ARCADE-NOTICE.txt
           test -f bundle/game/index.html
       - uses: actions/upload-artifact@v4
         with:

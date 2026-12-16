@@ -26,6 +26,7 @@ def patch_html(path):
     if not re.search(r'<head\b[^>]*>',text,re.I):
         raise ValueError(f"Missing HTML head in {path}")
     text=re.sub(r'<head\b[^>]*>', lambda m: m[0]+'\n<meta http-equiv="Content-Security-Policy" content="'+CSP+'">',text,count=1,flags=re.I)
+    text=replace_once(text,'<script src="freetype-glue.js"></script>','<script src="freetype-glue.js?v=2"></script>',"font script version")
     text=replace_once(text,'<script src="mindustry.js"></script>',
         '<script src="mindustry-browser-boot.js"></script>\n    <script src="mindustry.js"></script>',"game scripts")
     text=replace_once(text,"window.main([]);",

@@ -1,4 +1,4 @@
-name: Build and deploy arcade
+name: Publish Mindustry
 on:
   push:
     branches: [main]
@@ -9,91 +9,31 @@ concurrency:
   group: arcade-pages
   cancel-in-progress: true
 jobs:
-  mindustry:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: khoichon/mindustry-web
-          ref: c9709975ccdb2f230def17d286bc9b91e511c7bf
-          persist-credentials: false
-      - name: Download the published offline Mindustry web release
+      - name: Test browser patches
+        run: node --test scripts/test-browser-boot.cjs
+      - name: Download the original offline Mindustry web release
         run: |
           curl --fail --location --retry 3 --output mindustry-offline.zip https://github.com/khoichon/mindustry-web/releases/download/159.7/mindustry-offline.zip
           echo '210952457386c211c0aa3fd08253e17146346e5e63925efccd48bd5cfff3cbdf  mindustry-offline.zip' | sha256sum --check
-      - name: Collect static game and licenses
+          mkdir -p dist/games/mindustry
+          unzip -q mindustry-offline.zip -d dist/games/mindustry
+      - name: Collect license and package Mindustry
         run: |
-          mkdir -p bundle/game bundle/art
-          unzip -q mindustry-offline.zip -d bundle/game
-          cp LICENSE bundle/game/LICENSE.txt
-          cp background.png bundle/art/mindustry.png
-          printf '%s\n' 'Mindustry by Anuken and contributors. GPL-3.0.' 'Published web build: https://github.com/khoichon/mindustry-web/releases/tag/159.7' 'Web-port source: https://github.com/khoichon/mindustry-web/tree/c9709975ccdb2f230def17d286bc9b91e511c7bf' > bundle/game/ARCADE-NOTICE.txt
-          test -f bundle/game/index.html
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mindustry
-          path: bundle/
-          retention-days: 5
-  endless-sky:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: thomasballinger/endless-web
-          ref: 6fd79fbe1a32db2879e8a83309dca12810133172
-          persist-credentials: false
-      - name: Install the upstream Emscripten toolchain
-        run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git
-          ./emsdk/emsdk install 6.0.6
-          ./emsdk/emsdk activate 6.0.6
-      - name: Build original Endless Sky for the browser
-        run: |
-          source emsdk/emsdk_env.sh
-          make -j 3 output/index.html
-      - name: Localize browser dependencies and collect static game
-        run: |
-          mkdir -p bundle/game/vendor bundle/art
-          cp -a output/. bundle/game/
-          cp license.txt copyright credits.txt bundle/game/
-          cp images/ship/aerie.png bundle/art/ship.png
-          curl -fL --retry 3 https://cdnjs.cloudflare.com/ajax/libs/jszip/3.5.0/jszip.js -o bundle/game/vendor/jszip.js
-          curl -fL --retry 3 https://cdnjs.cloudflare.com/ajax/libs/jszip-utils/0.1.0/jszip-utils.js -o bundle/game/vendor/jszip-utils.js
-          printf '%s\n' 'Endless Sky and Endless Web are GPL-3.0-or-later. See copyright for artwork and sound licenses.' 'Web-port source: https://github.com/thomasballinger/endless-web/tree/6fd79fbe1a32db2879e8a83309dca12810133172' 'JSZip 3.5.0 and JSZip-utils 0.1.0: https://github.com/Stuk/jszip and https://github.com/Stuk/jszip-utils (license notices included in their distributed scripts).' > bundle/game/ARCADE-NOTICE.txt
-          test -f bundle/game/index.html
-      - uses: actions/upload-artifact@v4
-        with:
-          name: endless-sky
-          path: bundle/
-          retention-days: 5
-  assemble:
-    runs-on: ubuntu-latest
-    needs: [mindustry, endless-sky]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: mindustry
-          path: /tmp/mindustry
-      - uses: actions/download-artifact@v4
-        with:
-          name: endless-sky
-          path: /tmp/endless-sky
-      - name: Assemble and validate the self-contained site
-        run: |
-          mkdir -p dist/games/mindustry dist/games/endless-sky dist/art
-          cp -a site/. dist/
-          cp -a /tmp/mindustry/game/. dist/games/mindustry/
-          cp -a /tmp/endless-sky/game/. dist/games/endless-sky/
-          cp /tmp/mindustry/art/mindustry.png /tmp/endless-sky/art/ship.png dist/art/
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/khoichon/mindustry-web/c9709975ccdb2f230def17d286bc9b91e511c7bf/LICENSE -o dist/games/mindustry/LICENSE.txt
+          printf '%s\n' 'Mindustry by Anuken and contributors. GPL-3.0.' 'Published web build: https://github.com/khoichon/mindustry-web/releases/tag/159.7' 'Web-port source: https://github.com/khoichon/mindustry-web/tree/c9709975ccdb2f230def17d286bc9b91e511c7bf' 'Browser settings, font and index patches: https://github.com/grandtotaljakey/COOL-EPIC-GAMES' > dist/games/mindustry/ARCADE-NOTICE.txt
           python3 scripts/prepare_pages.py dist
+          node --check dist/games/mindustry/freetype-glue.js
+          node --check dist/games/mindustry/mindustry-browser-boot.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/
   deploy:
-    needs: assemble
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write

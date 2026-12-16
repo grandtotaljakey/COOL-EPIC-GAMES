@@ -1,21 +1,21 @@
-# COOL EPIC GAMES
+# COOL EPIC GAMES — Mindustry
 
-One static web library for **Mindustry** and **Endless Sky**. GitHub Actions packages the published Mindustry 159.7 offline release and compiles the pinned Endless Web open-source port. Both games are served from this same GitHub Pages site, and launched as full pages rather than external iframes.
+The GitHub Pages root opens the original **Mindustry 159.7** offline web port directly. The existing `games/mindustry/` URL is unchanged, preserving local save storage. There is no launcher or second game.
+
+## Controls and browser compatibility
+
+- Left/right arrows rotate selected blocks counterclockwise/clockwise, using Mindustry's native two-key rotation axis.
+- Mouse wheel remains the default zoom control.
+- K/L replace the default left/right block-selection shortcuts, avoiding a key-binding conflict. Existing customized non-arrow shortcuts are retained.
+- A one-time local settings migration sets the rotation keys without touching campaigns, maps, schematics, or other settings. The original settings are backed up in local IndexedDB. The bindings remain editable through Settings → Controls. If storage is unavailable, the game still starts.
+- The browser port's font rasterizer has corrected glyph bearings, digit spacing and line heights. New profiles default to 85% UI scale on small laptop screens unless a setting already exists.
 
 ## Publish
 
-1. In this repository's Settings → Pages, select **GitHub Actions** as the publishing source.
-2. Go to Actions → Build and deploy arcade → Run workflow on main. The workflow also runs on new pushes to main.
-3. Wait for the deployment job to finish; the job outputs the live URL. The first builds may take several minutes.
+Pages uses GitHub Actions. Every push to main packages the checksum-pinned offline release, applies the browser fixes, verifies the files, and deploys the single-game static site.
 
-The launcher uses relative paths and loads only one selected game at a time. Each game manages its own saves in browser storage. Save in the game before navigating away. The Endless Web low-memory mode is selected by default for Chromebooks.
+- [Original Mindustry](https://github.com/Anuken/Mindustry)
+- [Published offline release](https://github.com/khoichon/mindustry-web/releases/tag/159.7)
+- [Web port source](https://github.com/khoichon/mindustry-web/tree/c9709975ccdb2f230def17d286bc9b91e511c7bf)
 
-The compiled deliverables are published as a Pages artifact, not committed as enormous generated files. No game data downloads from another origin during play. External multiplayer and remote plugin downloads are intentionally not supported.
-
-## Upstream
-
-- [Mindustry](https://github.com/Anuken/Mindustry), [web port source](https://github.com/khoichon/mindustry-web/tree/c9709975ccdb2f230def17d286bc9b91e511c7bf), [published offline release](https://github.com/khoichon/mindustry-web/releases/tag/159.7), GPL-3.0.
-- [Endless Sky](https://github.com/endless-sky/endless-sky), [Endless Web source](https://github.com/thomasballinger/endless-web/tree/6fd79fbe1a32db2879e8a83309dca12810133172), GPL-3.0-or-later; art and sounds have separate licenses as described in upstream's copyright file.
-- Game content and branding belong to their respective authors. This is an unofficial non-commercial library.
-
-The deployment includes licenses and attribution. The site is intended for single-player use; WebGL2 and persistent browser storage are required. School or managed-device network and browser policies may restrict access or performance.
+Mindustry by Anuken and contributors. GPL-3.0. This is an unofficial distribution. The complete game is served locally from GitHub Pages, with no external runtime website embeds.
